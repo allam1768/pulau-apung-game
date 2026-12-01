@@ -1,6 +1,6 @@
 // Host (Projector) Screen Logic for "Pulau Apung: Jangan Jatuh!"
 
-const socket = io();
+const socket = createGameSocket('host');
 
 let currentRoomCode = null;
 let currentQuestions = [];
@@ -75,8 +75,26 @@ function initHost() {
   });
 }
 
-// Fetch Server IP and Dynamic QR Code
+// Fetch Server IP and Dynamic QR Code (Supports Local LAN & Cloud Vercel Mode)
 async function loadServerInfoAndQR(roomCode) {
+  if (socket.isCloudMode) {
+    const studentUrl = `${window.location.origin}/play.html?room=${roomCode}`;
+    joinUrlBox.innerHTML = `<strong>${studentUrl}</strong>`;
+    if (window.QRCode && typeof window.QRCode.toDataURL === 'function') {
+      try {
+        const dataUrl = await window.QRCode.toDataURL(studentUrl, {
+          width: 280,
+          margin: 1,
+          color: { dark: '#0f172a', light: '#ffffff' }
+        });
+        qrCodeImg.src = dataUrl;
+      } catch (e) {
+        console.error('QR generation failed', e);
+      }
+    }
+    return;
+  }
+
   try {
     const res = await fetch('/api/server-info');
     const data = await res.json();
@@ -95,7 +113,13 @@ async function loadServerInfoAndQR(roomCode) {
     }
   } catch (err) {
     console.error('Failed to load server info', err);
-    joinUrlBox.innerText = `http://localhost:3000/play.html?room=${roomCode}`;
+    const fallbackUrl = `${window.location.origin}/play.html?room=${roomCode}`;
+    joinUrlBox.innerHTML = `<strong>${fallbackUrl}</strong>`;
+    if (window.QRCode && typeof window.QRCode.toDataURL === 'function') {
+      try {
+        qrCodeImg.src = await window.QRCode.toDataURL(fallbackUrl, { width: 280, margin: 1 });
+      } catch (e) {}
+    }
   }
 }
 
@@ -163,7 +187,7 @@ function spawnDemoBot() {
   const bot = demoBotList[demoBotIndex % demoBotList.length];
   demoBotIndex++;
 
-  const botSocket = io();
+  const botSocket = createGameSocket('student');
   botSocket.emit('join_room', { roomCode: currentRoomCode, name: bot.name, avatar: bot.avatar }, (res) => {
     if (res && res.success) {
       // Bot picks island automatically when a question starts

@@ -1,6 +1,6 @@
 // Student Controller Screen Logic for "Pulau Apung: Jangan Jatuh!"
 
-const socket = io();
+const socket = createGameSocket('student');
 
 let currentRoom = null;
 let myName = '';
