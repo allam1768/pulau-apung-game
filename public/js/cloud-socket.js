@@ -3,8 +3,14 @@
   const PEER_PREFIX = 'pulau-apung-v1-';
 
   window.createGameSocket = function (role = 'student') {
-    // 1. Local Node.js Server Mode (Socket.IO available)
-    if (typeof io !== 'undefined') {
+    const isLocalOrLAN = (
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1' ||
+      /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[0-1])\.)/.test(window.location.hostname)
+    );
+
+    // 1. Local Node.js Server Mode (only on localhost / LAN IP when Socket.IO is present)
+    if (isLocalOrLAN && typeof io !== 'undefined') {
       return io();
     }
 

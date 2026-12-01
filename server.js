@@ -368,16 +368,20 @@ io.on('connection', (socket) => {
   });
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  const ips = getLocalIPs();
-  console.log(`===================================================`);
-  console.log(`🏝️  PULAU APUNG: JANGAN JATUH! - GAME EDUKASI SD 🏝️`);
-  console.log(`===================================================`);
-  console.log(`Server aktif di Port: ${PORT}`);
-  console.log(`Buka di Laptop Guru (Host): http://localhost:${PORT}/host.html`);
-  if (ips.length > 0) {
-    console.log(`Alamat HP Siswa di WiFi:   http://${ips[0].ip}:${PORT}/play.html`);
-  }
-  console.log(`Halaman Utama:              http://localhost:${PORT}/`);
-  console.log(`===================================================`);
-});
+if (process.env.VERCEL) {
+  module.exports = app;
+} else {
+  server.listen(PORT, '0.0.0.0', () => {
+    const ips = getLocalIPs();
+    console.log(`===================================================`);
+    console.log(`🏝️  PULAU APUNG: JANGAN JATUH! - GAME EDUKASI SD 🏝️`);
+    console.log(`===================================================`);
+    console.log(`Server aktif di Port: ${PORT}`);
+    console.log(`Buka di Laptop Guru (Host): http://localhost:${PORT}/host.html`);
+    if (ips.length > 0) {
+      console.log(`Alamat HP Siswa di WiFi:   http://${ips[0].ip}:${PORT}/play.html`);
+    }
+    console.log(`Halaman Utama:              http://localhost:${PORT}/`);
+    console.log(`===================================================`);
+  });
+}
